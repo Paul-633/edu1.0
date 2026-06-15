@@ -1,0 +1,30 @@
+---
+name: "feat(cms): init CMS prototype with session auth and Render config"
+body: |
+  This pull request adds a minimal Content Management System (CMS) prototype and deployment configuration.
+
+  Summary of changes:
+  - Add Express server with session-based authentication (express-session + dotenv)
+  - Add routes: routes/api.js (CRUD for pages), routes/auth.js (login/logout/status)
+  - Protect write operations (POST/PUT/DELETE) with session authentication
+  - Add frontend: public/index.html (view pages) and public/admin.html (login + admin UI)
+  - Add sample content: data/content.json
+  - Add Render deployment config: render.yaml
+  - Update package.json with required dependencies
+
+  How to run locally:
+  1. git checkout init-cms
+  2. npm install
+  3. ADMIN_PASS=yourpass SESSION_SECRET=yoursecret npm run dev
+  4. Visit http://localhost:3000/ (public) and http://localhost:3000/admin.html (admin)
+
+  Notes / Security:
+  - Data is stored in data/content.json for prototyping. For production, use a proper database and handle concurrent writes.
+  - Set strong values for ADMIN_PASS and SESSION_SECRET in production environment variables.
+
+  Deployment to Render:
+  - render.yaml included. When connecting this repo to Render, Render will create a web service from the definition. Ensure ADMIN_PASS and SESSION_SECRET are set in Render's environment variables.
+
+---
+head: init-cms
+base: main
