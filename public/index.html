@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edu1.0 CMS — Pages</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;max-width:900px;margin:30px auto;padding:0 20px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    .page{border-bottom:1px solid #eee;padding:10px 0}
+    .meta{color:#666;font-size:0.9em}
+    a.button{background:#0366d6;color:#fff;padding:6px 10px;border-radius:4px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pages</h1>
+    <div>
+      <a href="/admin.html" class="button">Admin</a>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <script>
+    async function load(){
+      const res = await fetch('/api/pages');
+      const pages = await res.json();
+      const main = document.getElementById('main');
+      if(!pages.length){ main.innerHTML = '<p>No pages yet. Go to Admin to add one.</p>'; return }
+      main.innerHTML = pages.map(p => `
+        <article class="page">
+          <h2>${p.title}</h2>
+          <div class="meta">slug: ${p.slug} • updated: ${new Date(p.updated_at).toLocaleString()}</div>
+          <div class="content">${p.content}</div>
+          <p><a href="/api/pages/${p.id}">JSON</a></p>
+        </article>
+      `).join('');
+    }
+    load();
+  </script>
+</body>
+</html>

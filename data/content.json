@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "title": "Welcome",
+    "slug": "welcome",
+    "content": "<h2>Welcome to your new CMS</h2><p>Edit this page from the admin panel.</p>",
+    "created_at": "2026-06-15T00:00:00Z",
+    "updated_at": "2026-06-15T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "title": "About",
+    "slug": "about",
+    "content": "<p>This is a minimal CMS built with Express and a JSON file as storage.</p>",
+    "created_at": "2026-06-15T00:00:00Z",
+    "updated_at": "2026-06-15T00:00:00Z"
+  }
+]

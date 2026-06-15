@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edu1.0 CMS — Admin</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;max-width:900px;margin:20px auto;padding:0 20px}
+    form{display:flex;flex-direction:column;gap:8px}
+    input,textarea{padding:8px;font-size:1rem;width:100%}
+    .row{display:flex;gap:8px}
+    .page{border:1px solid #eee;padding:10px;margin:10px 0}
+    button{padding:8px 12px}
+  </style>
+</head>
+<body>
+  <h1>Admin</h1>
+  <p><a href="/">View Site</a></p>
+
+  <section>
+    <h2>Create / Edit Page</h2>
+    <form id="form">
+      <input name="id" type="hidden" />
+      <input name="title" placeholder="Title" required />
+      <input name="slug" placeholder="slug (unique)" required />
+      <textarea name="content" rows="8" placeholder="HTML content"></textarea>
+      <div class="row">
+        <button type="submit">Save</button>
+        <button type="button" id="reset">New</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Pages</h2>
+    <div id="list"></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('form');
+    const list = document.getElementById('list');
+    const resetBtn = document.getElementById('reset');
+
+    async function load(){
+      const res = await fetch('/api/pages');
+      const pages = await res.json();
+      renderList(pages);
+      form.reset();
+      form.id.value = '';
+    }
+
+    function renderList(pages){
+      if(!pages.length){ list.innerHTML = '<p>No pages yet.</p>'; return }
+      list.innerHTML = pages.map(p => `
+        <div class="page">
+          <h3>${p.title}</h3>
+          <div class="meta">slug: ${p.slug} • updated: ${new Date(p.updated_at).toLocaleString()}</div>
+          <div>
+            <button data-id="${p.id}" class="edit">Edit</button>
+            <button data-id="${p.id}" class="delete">Delete</button>
+            <a href="/api/pages/${p.slug}" target="_blank">JSON</a>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.edit').forEach(b => b.onclick = e => edit(e.target.dataset.id));
+      document.querySelectorAll('.delete').forEach(b => b.onclick = e => remove(e.target.dataset.id));
+    }
+
+    async function edit(id){
+      const res = await fetch('/api/pages/' + id);
+      if(!res.ok){ alert('Not found'); return }
+      const p = await res.json();
+      form.id.value = p.id;
+      form.title.value = p.title;
+      form.slug.value = p.slug;
+      form.content.value = p.content;
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    async function remove(id){
+      if(!confirm('Delete this page?')) return;
+      const res = await fetch('/api/pages/' + id, { method: 'DELETE' });
+      if(!res.ok){ alert('Delete failed'); return }
+      await load();
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = form.id.value;
+      const body = {
+        title: form.title.value,
+        slug: form.slug.value,
+        content: form.content.value
+      };
+      let res;
+      if(id){
+        res = await fetch('/api/pages/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      } else {
+        res = await fetch('/api/pages', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      }
+      if(!res.ok){
+        const err = await res.json().catch(()=>({error:'unknown'}));
+        alert('Error: ' + (err.error || res.statusText));
+        return;
+      }
+      await load();
+    };
+
+    resetBtn.onclick = () => { form.reset(); form.id.value = ''; };
+
+    load();
+  </script>
+</body>
+</html>
