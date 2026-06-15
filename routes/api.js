@@ -2,6 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const express = require('express');
 const router = express.Router();
+const { ensureAuth } = require('./auth');
 
 const DATA_FILE = path.join(__dirname, '..', 'data', 'content.json');
 
@@ -44,8 +45,8 @@ router.get('/pages/:id', async (req, res) => {
   }
 });
 
-// POST /api/pages
-router.post('/pages', async (req, res) => {
+// POST /api/pages (protected)
+router.post('/pages', ensureAuth, async (req, res) => {
   try {
     const { title, slug, content } = req.body;
     if (!title || !slug) return res.status(400).json({ error: 'title and slug are required' });
@@ -62,8 +63,8 @@ router.post('/pages', async (req, res) => {
   }
 });
 
-// PUT /api/pages/:id
-router.put('/pages/:id', async (req, res) => {
+// PUT /api/pages/:id (protected)
+router.put('/pages/:id', ensureAuth, async (req, res) => {
   try {
     const id = req.params.id;
     const { title, slug, content } = req.body;
@@ -83,8 +84,8 @@ router.put('/pages/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/pages/:id
-router.delete('/pages/:id', async (req, res) => {
+// DELETE /api/pages/:id (protected)
+router.delete('/pages/:id', ensureAuth, async (req, res) => {
   try {
     const id = req.params.id;
     let pages = await readData();

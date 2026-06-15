@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: edu1.0-cms
+    env: node
+    region: oregon
+    plan: free
+    branch: init-cms
+    buildCommand: "npm install"
+    startCommand: "npm start"
+    envVars:
+      - key: ADMIN_PASS
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
